@@ -1,0 +1,168 @@
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <!-- Admin Sidebar -->
+            <nav class="bg-darker p-3 vh-100 position-fixed">
+                <div class="text-center mb-4">
+                    <i class="fas fa-tachometer-alt fa-2x text-primary mb-2"></i>
+                    <h5 class="text-light">Admin Panel</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light active" href="/admin">
+                            <i class="fas fa-home me-2"></i>Trang quản trị
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/posts">
+                            <i class="fas fa-file-alt me-2"></i>Bài viết
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/categories">
+                            <i class="fas fa-tags me-2"></i>Danh mục
+                        </a>
+                    </li>
+                    <% if (user && user.role === 'admin') { %>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/users">
+                            <i class="fas fa-users me-2"></i>Người dùng
+                        </a>
+                    </li>
+                    <% } %>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/">
+                            <i class="fas fa-globe me-2"></i>Xem trang
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        
+        <div class="col-md-10 offset-md-2">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="text-light mb-1">Dashboard</h1>
+                        <p class="text-muted">Chào mừng trở lại, <%= user.username %>!</p>
+                    </div>
+                    <div>
+                        <a href="/admin/posts/add" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Bài viết mới
+                        </a>
+                    </div>
+                </div>
+
+                <!-- thống kê các thẻ -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary border-0 h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-file-alt fa-2x text-primary mb-3"></i>
+                                <h3 class="text-light"><%= stats.totalPosts %></h3>
+                                <p class="text-muted mb-0">Tổng bài viết</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary border-0 h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                                <h3 class="text-light"><%= stats.publishedPosts %></h3>
+                                <p class="text-muted mb-0">Đã đăng</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary border-0 h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-eye fa-2x text-warning mb-3"></i>
+                                <h3 class="text-light"><%= stats.totalViews %></h3>
+                                <p class="text-muted mb-0">Lượt xem</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary border-0 h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-download fa-2x text-info mb-3"></i>
+                                <h3 class="text-light"><%= stats.totalDownloads %></h3>
+                                <p class="text-muted mb-0">Lượt tải</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!--  Posts gần đây -->
+                <div class="card bg-secondary border-0">
+                    <div class="card-header bg-darker">
+                        <h5 class="text-light mb-0">
+                            <i class="fas fa-clock me-2"></i>Bài viết gần đây
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <% if (recentPosts && recentPosts.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Tiêu đề</th>
+                                        <th>Kiểu</th>
+                                        <th>Danh mục</th>
+                                        <th>Trạng thái</th>
+                                        <th>Lượt xem</th>
+                                        <th>Downloads</th>
+                                        <th>Tạo</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% recentPosts.forEach(post => { %>
+                                    <tr>
+                                        <td>
+                                            <a href="/post/<%= post.slug %>" class="text-light text-decoration-none">
+                                                <%= post.title %>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-<%= post.type === 'tool' ? 'warning' : post.type === 'app' ? 'success' : post.type === 'game' ? 'danger' : 'info' %>">
+                                                <%= post.type.toUpperCase() %>
+                                            </span>
+                                        </td>
+                                        <td><%= post.category ? post.category.name : 'No Category' %></td>
+                                        <td>
+                                            <span class="badge bg-<%= post.status === 'published' ? 'success' : post.status === 'draft' ? 'warning' : 'secondary' %>">
+                                                <%= post.status.toUpperCase() %>
+                                            </span>
+                                        </td>
+                                        <td><%= post.views %></td>
+                                        <td><%= new Date(post.createdAt).toLocaleDateString() %></td>
+                                        <td>
+                                            <a href="/admin/posts/edit/<%= post.id %>" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <% } else { %>
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Không có bài đăng nào. Tạo bài đầu tiên!</p>
+                            <a href="/admin/posts/add" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Tạo bài viết
+                            </a>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,245 @@
+
+
+<!-- Hero Section -->
+<section class="hero-section bg-gradient py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold text-primary mb-4">
+                    Welcome to ShopGame.me
+                </h1>
+                <p class="lead text-light mb-4">
+                    Khám phá và tải xuống, mọi thứ đều miễn phí
+                </p>
+                <div class="hero-stats">
+                    <div class="row text-center">
+                        <div class="col-3">
+                            <div class="stat-item">
+                                <h3 class="text-warning"><%= stats.totalTools %></h3>
+                                <small>Tools</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="stat-item">
+                                <h3 class="text-success"><%= stats.totalApps %></h3>
+                                <small>Apps</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="stat-item">
+                                <h3 class="text-danger"><%= stats.totalGames %></h3>
+                                <small>Games</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="stat-item">
+                                <h3 class="text-primary"><%= stats.totalPosts %></h3>
+                                <small>Total</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-gamepad display-1 text-primary opacity-50" style="font-size: 20rem"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- post nổi bật -->
+<% if (featuredPosts && featuredPosts.length > 0) { %>
+<section class="featured-section mb-5">
+    <div class="container">
+        <div class="section-header mb-4">
+            <h2 class="text-light mb-2">
+                <i class="fas fa-star text-warning me-2"></i>Nội dung nổi bật
+            </h2>
+            <p class="text-muted">Nội dung cao cấp</p>
+        </div>
+        <div class="row">
+            <% featuredPosts.forEach(post => { %>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card bg-secondary h-100 border-0 shadow-sm hover-card">
+                    <% if (post.featured_image) { %>
+                    <img src="/uploads/<%= post.featured_image %>" class="card-img-top" style="height: 200px; object-fit: cover;">
+                    <% } else { %>
+                    <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-<%= post.type === 'tool' ? 'tools' : post.type === 'app' ? 'mobile-alt' : post.type === 'game' ? 'gamepad' : 'video' %> fa-3x text-primary opacity-50"></i>
+                    </div>
+                    <% } %>
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-<%= post.type === 'tool' ? 'warning' : post.type === 'app' ? 'success' : post.type === 'game' ? 'danger' : 'info' %>">
+                                <%= post.type.toUpperCase() %>
+                            </span>
+                            <small class="text-muted">
+                                <i class="fas fa-eye me-1"></i><%= post.views %>
+                            </small>
+                        </div>
+                        <h5 class="card-title text-light">
+                            <a href="/post/<%= post.slug %>" class="text-decoration-none text-light">
+                                <%= post.title %>
+                            </a>
+                        </h5>
+                        <p class="card-text text-muted flex-grow-1">
+                            <%= post.excerpt || post.content.substring(0, 100) + '...' %>
+                        </p>
+                        <div class="mt-auto">
+                            <a href="/post/<%= post.slug %>" class="btn btn-primary btn-sm">
+                                <i class="fas fa-arrow-right me-1"></i>Xem nội dung
+                            </a>
+                            <% if (post.download_url) { %>
+                            <a href="/download/<%= post.id %>" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-download me-1"></i>Tải về
+                            </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<!-- Categories Sections -->
+<% if (toolPosts && toolPosts.length > 0) { %>
+<section class="category-section mb-5">
+    <div class="container">
+        <div class="section-header mb-4">
+            <h2 class="text-light mb-2">
+                <i class="fas fa-tools text-warning me-2"></i>Tool mới nhất
+            </h2>
+            <p class="text-muted">Nhiều tính năng hữu ích</p>
+        </div>
+        <div class="row">
+            <% toolPosts.forEach(post => { %>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card bg-secondary h-100 border-0 shadow-sm hover-card">
+                    <% if (post.featured_image) { %>
+                    <img src="/uploads/<%= post.featured_image %>" class="card-img-top" style="height: 150px; object-fit: cover;">
+                    <% } else { %>
+                    <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" style="height: 150px;">
+                        <i class="fas fa-tools fa-2x text-warning opacity-50"></i>
+                    </div>
+                    <% } %>
+                    <div class="card-body">
+                        <h6 class="card-title text-light">
+                            <a href="/post/<%= post.slug %>" class="text-decoration-none text-light">
+                                <%= post.title %>
+                            </a>
+                        </h6>
+                        <small class="text-muted">
+                            <i class="fas fa-eye me-1"></i><%= post.views %>
+                            <% if (post.downloads > 0) { %>
+                            <i class="fas fa-download ms-2 me-1"></i><%= post.downloads %>
+                            <% } %>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+        <div class="text-center">
+            <a href="/category/tool" class="btn btn-outline-warning">
+                <i class="fas fa-arrow-right me-1"></i>Xem tất cả
+            </a>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<% if (appPosts && appPosts.length > 0) { %>
+<section class="category-section mb-5">
+    <div class="container">
+        <div class="section-header mb-4">
+            <h2 class="text-light mb-2">
+                <i class="fas fa-mobile-alt text-success me-2"></i>App mới nhất
+            </h2>
+            <p class="text-muted">Mọi loại thiết bị thông minh</p>
+        </div>
+        <div class="row">
+            <% appPosts.forEach(post => { %>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card bg-secondary h-100 border-0 shadow-sm hover-card">
+                    <% if (post.featured_image) { %>
+                    <img src="/uploads/<%= post.featured_image %>" class="card-img-top" style="height: 150px; object-fit: cover;">
+                    <% } else { %>
+                    <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" style="height: 150px;">
+                        <i class="fas fa-mobile-alt fa-2x text-success opacity-50"></i>
+                    </div>
+                    <% } %>
+                    <div class="card-body">
+                        <h6 class="card-title text-light">
+                            <a href="/post/<%= post.slug %>" class="text-decoration-none text-light">
+                                <%= post.title %>
+                            </a>
+                        </h6>
+                        <small class="text-muted">
+                            <i class="fas fa-eye me-1"></i><%= post.views %>
+                            <% if (post.downloads > 0) { %>
+                            <i class="fas fa-download ms-2 me-1"></i><%= post.downloads %>
+                            <% } %>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+        <div class="text-center">
+            <a href="/category/app" class="btn btn-outline-success">
+                <i class="fas fa-arrow-right me-1"></i>Xem tất cả
+            </a>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<% if (gamePosts && gamePosts.length > 0) { %>
+<section class="category-section mb-5">
+    <div class="container">
+        <div class="section-header mb-4">
+            <h2 class="text-light mb-2">
+                <i class="fas fa-gamepad text-danger me-2"></i>Game mới nhất
+            </h2>
+            <p class="text-muted">Game để giải trí</p>
+        </div>
+        <div class="row">
+            <% gamePosts.forEach(post => { %>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card bg-secondary h-100 border-0 shadow-sm hover-card">
+                    <% if (post.featured_image) { %>
+                    <img src="/uploads/<%= post.featured_image %>" class="card-img-top" style="height: 150px; object-fit: cover;">
+                    <% } else { %>
+                    <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" style="height: 150px;">
+                        <i class="fas fa-gamepad fa-2x text-danger opacity-50"></i>
+                    </div>
+                    <% } %>
+                    <div class="card-body">
+                        <h6 class="card-title text-light">
+                            <a href="/post/<%= post.slug %>" class="text-decoration-none text-light">
+                                <%= post.title %>
+                            </a>
+                        </h6>
+                        <small class="text-muted">
+                            <i class="fas fa-eye me-1"></i><%= post.views %>
+                            <% if (post.downloads > 0) { %>
+                            <i class="fas fa-download ms-2 me-1"></i><%= post.downloads %>
+                            <% } %>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+        <div class="text-center">
+            <a href="/category/game" class="btn btn-outline-danger">
+                <i class="fas fa-arrow-right me-1"></i>Xem tất cả
+            </a>
+        </div>
+    </div>
+</section>
+<% } %>
+

@@ -1,0 +1,409 @@
+
+
+<div class="container">
+    <!-- Danh mục Header -->
+    <div class="category-header py-5 text-center">
+        <div class="category-icon mb-3">
+            <i class="fas fa-<%= type === 'tool' ? 'tools' : type === 'app' ? 'mobile-alt' : type === 'game' ? 'gamepad' : 'video' %> fa-4x text-primary"></i>
+        </div>
+        <h1 class="text-light mb-3">
+            <%= type === 'tool' ? 'CÔNG CỤ' : type === 'app' ? 'ỨNG DỤNG' : type === 'game' ? 'GAME' : 'VIDEO HƯỚNG DẪN' %>
+        </h1>
+        <p class="lead text-muted">
+            <% if (type === 'tool') { %>
+            Tải về những công cụ phát triển phần mềm
+            <% } else if (type === 'app') { %>
+            Khám phá ứng dụng chất lượng cao cho mọi nhu cầu
+            <% } else if (type === 'game') { %>
+            Trải nghiệm những trò chơi giải trí
+            <% } else { %>
+            Xem các video hướng dẫn chi tiết 
+            <% } %>
+        </p>
+        <div class="category-stats">
+            <span class="badge bg-primary fs-6 px-3 py-2">
+                <i class="fas fa-file-alt me-2"></i><%= totalPosts %> Bài viết
+            </span>
+        </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <% if (posts && posts.length > 0) { %>
+    <div class="posts-grid">
+        <div class="row">
+            <% posts.forEach(post => { %>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="gex-card">
+                    <!-- Card Image -->
+                    <div class="gex-card-image">
+                        <% if (post.featured_image) { %>
+                        <img src="/uploads/<%= post.featured_image %>" alt="<%= post.title %>">
+                        <% } else { %>
+                        <div class="placeholder-image">
+                            <i class="fas fa-<%= post.type === 'tool' ? 'tools' : post.type === 'app' ? 'mobile-alt' : post.type === 'game' ? 'gamepad' : 'video' %>"></i>
+                        </div>
+                        <% } %>
+                        
+                        <!-- Overlay Badge -->
+                        <div class="type-badge">
+                            <%= post.type === 'tool' ? 'App Biên dịch Code' : post.type === 'app' ? 'App Biên dịch Code' : post.type === 'game' ? 'App Biên dịch Code' : 'Video' %>
+                        </div>
+                        
+                        <!-- Favorite Button -->
+                        <button class="favorite-btn" data-post-id="<%= post.id %>">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Card Content -->
+                    <div class="gex-card-content">
+                        <h5 class="gex-card-title">
+                            <a href="/post/<%= post.slug %>"><%= post.title %></a>
+                        </h5>
+                        
+                        <div class="gex-card-meta">
+                            <span class="date">
+                                <i class="fas fa-calendar me-1"></i>
+                                <%= new Date(post.createdAt).toLocaleDateString('vi-VN') %>
+                            </span>
+                            <span class="views">
+                                <i class="fas fa-eye me-1"></i>
+                                <%= post.views %>
+                            </span>
+                        </div>
+                        
+                        <!-- Action Button -->
+                        <div class="gex-card-action">
+                            <% if (post.download_url) { %>
+                            <a href="/download/<%= post.id %>" class="btn-download">
+                                <span class="btn-text">TẢI XUỐNG</span>
+                                <span class="btn-subtext">#<%= post.id %> - CHI TIẾT</span>
+                            </a>
+                            <% } else { %>
+                            <a href="/post/<%= post.slug %>" class="btn-download">
+                                <span class="btn-text">XEM THÊM</span>
+                                <span class="btn-subtext">#<%= post.id %> - CHI TIẾT</span>
+                            </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+
+        <!-- Load More / Pagination -->
+        <% if (totalPages > 1) { %>
+        <div class="pagination-wrapper text-center mt-5">
+            <nav aria-label="Category pagination">
+                <ul class="pagination justify-content-center">
+                    <% if (currentPage > 1) { %>
+                    <li class="page-item">
+                        <a class="page-link" href="?page=<%= currentPage - 1 %>">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    <% } %>
+                    
+                    <% for (let i = 1; i <= Math.min(totalPages, 5); i++) { %>
+                    <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                        <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                    </li>
+                    <% } %>
+                    
+                    <% if (currentPage < totalPages) { %>
+                    <li class="page-item">
+                        <a class="page-link" href="?page=<%= currentPage + 1 %>">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    <% } %>
+                </ul>
+            </nav>
+            
+            <div class="load-more-section mt-4">
+                <button class="btn-load-more" onclick="loadMorePosts()">
+                    <i class="fas fa-plus me-2"></i>XEM TẤT CẢ
+                </button>
+            </div>
+        </div>
+        <% } %>
+    </div>
+    <% } else { %>
+    <!-- trang trống -->
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon mb-4">
+            <i class="fas fa-folder-open fa-5x text-muted"></i>
+        </div>
+        <h3 class="text-light mb-3">Chưa có nội dung</h3>
+        <p class="text-muted mb-4">
+            Hiện tại chưa có <%= type === 'tool' ? 'công cụ' : type === 'app' ? 'ứng dụng' : type === 'game' ? 'game' : 'video' %> nào được đăng tải.
+        </p>
+        <a href="/" class="btn btn-primary">
+            <i class="fas fa-home me-2"></i>Về Trang Chủ
+        </a>
+    </div>
+    <% } %>
+</div>
+
+<style>
+/* Danh mục Header */
+.category-header {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(30, 58, 138, 0.1) 100%);
+    border-radius: 1rem;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.category-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 30% 70%, rgba(255, 107, 53, 0.3) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.category-icon {
+    position: relative;
+    z-index: 2;
+}
+
+/* ShopGame Style Cards */
+.gex-card {
+    background: #1a1a1a;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid #333;
+    position: relative;
+}
+
+.gex-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(255, 107, 53, 0.2);
+}
+
+.gex-card-image {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+}
+
+.gex-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.gex-card:hover .gex-card-image img {
+    transform: scale(1.05);
+}
+
+.placeholder-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 3rem;
+    opacity: 0.8;
+}
+
+.type-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #ff6b35;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.favorite-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.8);
+    border: none;
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.favorite-btn:hover {
+    background: #ff6b35;
+    transform: scale(1.1);
+}
+
+.gex-card-content {
+    padding: 20px;
+}
+
+.gex-card-title {
+    margin-bottom: 15px;
+}
+
+.gex-card-title a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.4;
+    transition: color 0.3s ease;
+}
+
+.gex-card-title a:hover {
+    color: #ff6b35;
+}
+
+.gex-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    color: #888;
+    font-size: 14px;
+}
+
+.gex-card-action {
+    margin-top: auto;
+}
+
+.btn-download {
+    display: block;
+    background: #ff6b35;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-download:hover {
+    background: #e55a2b;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-text {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.btn-subtext {
+    display: block;
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 2px;
+}
+
+/* tải thêm các nút */
+.btn-load-more {
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-load-more:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(255, 107, 53, 0.4);
+}
+
+/* Pagination */
+.pagination .page-link {
+    background: #1a1a1a;
+    border-color: #333;
+    color: white;
+    margin: 0 5px;
+    border-radius: 8px;
+    padding: 10px 15px;
+}
+
+.pagination .page-link:hover {
+    background: #ff6b35;
+    border-color: #ff6b35;
+    color: white;
+}
+
+.pagination .page-item.active .page-link {
+    background: #ff6b35;
+    border-color: #ff6b35;
+}
+
+/* Empty State */
+.empty-state {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.05) 0%, rgba(30, 58, 138, 0.05) 100%);
+    border-radius: 1rem;
+    margin: 3rem 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .category-header {
+        padding: 2rem 1rem !important;
+    }
+    
+    .gex-card-content {
+        padding: 15px;
+    }
+    
+    .gex-card-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+}
+</style>
+
+<script>
+// chức năng like
+function toggleFavorite(postId) {
+    const btn = document.querySelector(`[data-post-id="${postId}"]`);
+    btn.classList.toggle('active');
+    
+    // gọi ajax để lưu/xoá bài viết
+    console.log('Toggle favorite for post:', postId);
+}
+
+// tải thêm bài viết
+function loadMorePosts() {
+    // tải thêm bài viết thông qua ajax
+    console.log('Loading more posts...');
+}
+
+// Tạo các nút like
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const postId = this.getAttribute('data-post-id');
+            toggleFavorite(postId);
+        });
+    });
+});
+</script>

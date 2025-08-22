@@ -1,0 +1,45 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-2">
+      <!-- Sidebar giống như index.ejs -->
+      <nav class="bg-darker p-3 vh-100 position-fixed">
+        <!-- ... sidebar content copy từ index.ejs ... -->
+      </nav>
+    </div>
+    <div class="col-md-10 offset-md-2">
+      <div class="p-4">
+        <h1 class="text-light mb-4">Thêm danh mục mới</h1>
+
+        <% if (errors.length > 0) { %>
+          <div class="alert alert-danger">
+            <ul>
+              <% errors.forEach(error => { %>
+                <li><%= error.msg %></li>
+              <% }) %>
+            </ul>
+          </div>
+        <% } %>
+
+        <form action="/admin/categories/add" method="POST" novalidate>
+          <div class="mb-3">
+            <label for="name" class="form-label text-light">Tên danh mục</label>
+            <input type="text" class="form-control" id="name" name="name" value="<%= oldInput.name || '' %>" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label text-light">Mô tả</label>
+            <textarea class="form-control" id="description" name="description" rows="3"><%= oldInput.description || '' %></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="color" class="form-label text-light">Màu (hex code)</label>
+            <input type="color" class="form-control form-control-color" id="color" name="color" value="<%= oldInput.color || '#6366f1' %>">
+          </div>
+
+          <button type="submit" class="btn btn-primary">Tạo danh mục</button>
+          <a href="/admin/categories" class="btn btn-secondary ms-2">Hủy</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,248 @@
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <!-- Admin Sidebar -->
+            <nav class="bg-darker p-3 vh-100 position-fixed">
+                <div class="text-center mb-4">
+                    <i class="fas fa-tachometer-alt fa-2x text-primary mb-2"></i>
+                    <h5 class="text-light">Admin Panel</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin">
+                            <i class="fas fa-home me-2"></i>Bảng điều khiển
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light active" href="/admin/posts">
+                            <i class="fas fa-file-alt me-2"></i>Bài viết
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/categories">
+                            <i class="fas fa-tags me-2"></i>Danh mục
+                        </a>
+                    </li>
+                    <% if (user && user.role === 'admin') { %>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/users">
+                            <i class="fas fa-users me-2"></i>Người dùng
+                        </a>
+                    </li>
+                    <% } %>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/">
+                            <i class="fas fa-globe me-2"></i>Xem trang
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        
+        <div class="col-md-10 offset-md-2">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="text-light mb-1">Quản lý bài viết</h1>
+                        <p class="text-muted">Tạo và quản lý nội dung</p>
+                    </div>
+                    <div>
+                        <a href="/admin/posts/add" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Thêm bài viết mới
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card bg-secondary border-0 mb-4">
+                    <div class="card-body">
+                        <form method="GET" class="row g-3">
+                            <div class="col-md-3">
+                                <select class="form-select" name="type">
+                                    <option value="">Tất cả các loại</option>
+                                    <option value="tool" <%= filters.type === 'tool' ? 'selected' : '' %>>Tools</option>
+                                    <option value="app" <%= filters.type === 'app' ? 'selected' : '' %>>Apps</option>
+                                    <option value="game" <%= filters.type === 'game' ? 'selected' : '' %>>Games</option>
+                                    <option value="video" <%= filters.type === 'video' ? 'selected' : '' %>>Videos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" name="status">
+                                    <option value="">All Status</option>
+                                    <option value="published" <%= filters.status === 'published' ? 'selected' : '' %>>Đã đăng</option>
+                                    <option value="draft" <%= filters.status === 'draft' ? 'selected' : '' %>>Nháp</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-outline-light">
+                                    <i class="fas fa-filter me-2"></i>Lọc
+                                </button>
+                                <a href="/admin/posts" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Xoá
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Posts Table -->
+                <div class="card bg-secondary border-0">
+                    <div class="card-body">
+                        <% if (posts && posts.length > 0) { %>
+                        <form method="POST" action="/admin/posts/bulk" class="d-inline">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll">
+                                        </th>
+                                        <th>Tiêu đề</th>
+                                        <th>Kiểu</th>
+                                        <th>Danh mục</th>
+                                        <th>Trạng thái</th>
+                                        <th>Lượt xem</th>
+                                        <th>Downloads</th>
+                                        <th>Tạo</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% posts.forEach(post => { %>
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" name="post_ids" value="<%= post.id %>">
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <% if (post.featured_image) { %>
+                                                <img src="/uploads/<%= post.featured_image %>" 
+                                                     class="rounded me-3" 
+                                                     style="width: 40px; height: 40px; object-fit: cover;">
+                                                <% } %>
+                                                <div>
+                                                    <strong class="text-light">
+                                                        <a href="/post/<%= post.slug %>" class="text-light text-decoration-none">
+                                                            <%= post.title %>
+                                                        </a>
+                                                    </strong>
+                                                    <% if (post.featured) { %>
+                                                    <span class="badge bg-warning ms-2">Nổi bật</span>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-<%= post.type === 'tool' ? 'warning' : post.type === 'app' ? 'success' : post.type === 'game' ? 'danger' : 'info' %>">
+                                                <%= post.type.toUpperCase() %>
+                                            </span>
+                                        </td>
+                                        <td><%= post.category ? post.category.name : 'No Category' %></td>
+                                        <td>
+                                            <span class="badge bg-<%= post.status === 'published' ? 'success' : post.status === 'draft' ? 'warning' : 'secondary' %>">
+                                                <%= post.status.toUpperCase() %>
+                                            </span>
+                                        </td>
+                                        <td><%= post.views %></td>
+                                        <td><%= post.downloads %></td>
+                                        <td><%= new Date(post.createdAt).toLocaleDateString() %></td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="/admin/posts/edit/<%= post.id %>" 
+                                                   class="btn btn-sm btn-outline-primary" 
+                                                   title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="POST" action="/admin/posts/delete/<%= post.id %>" 
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Are you sure?')">
+                                                    <button type="submit" 
+                                                            class="btn btn-sm btn-outline-danger" 
+                                                            title="Delete">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Bulk Actions -->
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+
+                                    <select name="action" class="form-select d-inline w-auto">
+                                        <option value="">Chọn</option>
+                                        <option value="publish">Đăng bài</option>
+                                        <option value="draft">Nháp</option>
+                                        <option value="delete">Xoá</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-light">Apply</button>
+                                
+                            </div>
+                            </form>
+                            <!-- Pagination -->
+                            <% if (totalPages > 1) { %>
+                            <nav>
+                                <ul class="pagination mb-0">
+                                    <% if (currentPage > 1) { %>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+                                    </li>
+                                    <% } %>
+                                    
+                                    <% for (let i = 1; i <= totalPages; i++) { %>
+                                    <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                                        <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+                                    </li>
+                                    <% } %>
+                                    
+                                    <% if (currentPage < totalPages) { %>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+                                    </li>
+                                    <% } %>
+                                </ul>
+                            </nav>
+                            <% } %>
+                        </div>
+                        <% } else { %>
+                        <div class="text-center py-5">
+                            <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+                            <h4 class="text-light">Không bài viết nào có sẵn</h4>
+                            <p class="text-muted">Tạo bài viết để bắt đầu</p>
+                            <a href="/admin/posts/add" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Thêm bài viết
+                            </a>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let itemSelected = [];
+
+// nút chọn tất cả
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('input[name="post_ids"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+        itemSelected.push(checkbox.value)
+    });
+});
+
+
+
+</script>

@@ -1,0 +1,336 @@
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <!-- Admin Sidebar -->
+            <nav class="bg-darker p-3 vh-100 position-fixed">
+                <div class="text-center mb-4">
+                    <i class="fas fa-tachometer-alt fa-2x text-primary mb-2"></i>
+                    <h5 class="text-light">Admin Panel</h5>
+                </div>
+                
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin">
+                            <i class="fas fa-home me-2"></i>Bảng điều khiển
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light active" href="/admin/posts">
+                            <i class="fas fa-file-alt me-2"></i>Bài viết
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/categories">
+                            <i class="fas fa-tags me-2"></i>Danh mục
+                        </a>
+                    </li>
+                    <% if (user && user.role === 'admin') { %>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/admin/users">
+                            <i class="fas fa-users me-2"></i>Người dùng
+                        </a>
+                    </li>
+                    <% } %>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link text-light" href="/">
+                            <i class="fas fa-globe me-2"></i>Xem trang
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        
+        <div class="col-md-10 offset-md-2">
+            <div class="p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="text-light mb-1"><%= isEdit ? 'Edit' : 'Thêm mới' %> bài viết</h1>
+                        <p class="text-muted">Tạo nội dung cho người xem</p>
+                    </div>
+                    <div>
+                        <a href="/admin/posts" class="btn btn-outline-light">
+                            <i class="fas fa-arrow-left me-2"></i>Trở về bài viết
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form method="POST" 
+                      action="<%= isEdit ? `/admin/posts/edit/${post.id}` : '/admin/posts/add' %>" 
+                      enctype="multipart/form-data">
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <!-- nội dung chính -->
+                            <div class="card bg-secondary border-0 mb-4">
+                                <div class="card-header bg-darker">
+                                    <h5 class="text-light mb-0">
+                                        <i class="fas fa-edit me-2"></i>Nội dung bài đăng
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="title" class="form-label">Tiêu đề *</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="title" 
+                                               name="title" 
+                                               value="<%= post ? post.title : '' %>" 
+                                               required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="excerpt" class="form-label">Câu dẫn</label>
+                                        <textarea class="form-control" 
+                                                  id="excerpt" 
+                                                  name="excerpt" 
+                                                  rows="3"
+                                                  placeholder="Short description of the post..."><%= post ? post.excerpt : '' %></textarea>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="content" class="form-label">Nội dung *</label>
+                                        <textarea class="form-control summernote" 
+                                                  id="content" 
+                                                  name="content" 
+                                                  rows="15" 
+                                                  required
+                                                  placeholder="Write your post content here..."><%= post ? post.content : '' %></textarea>
+
+                                                </div>
+
+                                    <div class="mb-3">
+                                        <label for="tags" class="form-label">Tags</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="tags" 
+                                               name="tags" 
+                                               value="<%= post ? post.tags : '' %>"
+                                               placeholder="tag1, tag2, tag3">
+                                        <div class="form-text text-muted">Tách các tags bằng dấu phẩy</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- tải thông tin -->
+                            <div class="card bg-secondary border-0 mb-4">
+                                <div class="card-header bg-darker">
+                                    <h5 class="text-light mb-0">
+                                        <i class="fas fa-download me-2"></i>Thông tin liên hệ
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="download_url" class="form-label">Link nhóm telegram(facebook,zalo)</label>
+                                        <input type="url" 
+                                               class="form-control" 
+                                               id="download_url" 
+                                               name="download_url" 
+                                               value="<%= post ? post.download_url : '' %>"
+                                               placeholder="https://example.com/download-link">
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="file_size" class="form-label">Kích thước tệp</label>
+                                                <input type="text" 
+                                                       class="form-control" 
+                                                       id="file_size" 
+                                                       name="file_size" 
+                                                       value="<%= post ? post.file_size : '' %>"
+                                                       placeholder="e.g., 15.2 MB">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="version" class="form-label">Version</label>
+                                                <input type="text" 
+                                                       class="form-control" 
+                                                       id="version" 
+                                                       name="version" 
+                                                       value="<%= post ? post.version : '' %>"
+                                                       placeholder="e.g., v2.1.0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <!-- Settings -->
+                            <div class="card bg-secondary border-0 mb-4">
+                                <div class="card-header bg-darker">
+                                    <h5 class="text-light mb-0">
+                                        <i class="fas fa-cog me-2"></i>Cài đặt hiển thị trạng thái
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="status" class="form-label">Trạng thái</label>
+                                        <select class="form-select" id="status" name="status">
+                                            <option value="draft" <%= (post && post.status === 'draft') || !post ? 'selected' : '' %>>Nháp</option>
+                                            <option value="published" <%= post && post.status === 'published' ? 'selected' : '' %>>Đã đăng</option>
+                                            <option value="private" <%= post && post.status === 'private' ? 'selected' : '' %>>Riêng tư</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="type" class="form-label">Loại bài đăng *</label>
+                                        <select class="form-select" id="type" name="type" required>
+                                            <option value="">Select Type</option>
+                                            <option value="tool" <%= post && post.type === 'tool' ? 'selected' : '' %>>Tool</option>
+                                            <option value="app" <%= post && post.type === 'app' ? 'selected' : '' %>>App</option>
+                                            <option value="game" <%= post && post.type === 'game' ? 'selected' : '' %>>Game</option>
+                                            <option value="video" <%= post && post.type === 'video' ? 'selected' : '' %>>Video</option>
+                                            <option value="article" <%= post && post.type === 'article' ? 'selected' : '' %>>Article</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="category_id" class="form-label">Danh mục *</label>
+                                        <select class="form-select" id="category_id" name="category_id" required>
+                                            <option value="">Chọn danh mục</option>
+                                            <% categories.forEach(category => { %>
+                                            <option value="<%= category.id %>" 
+                                                    <%= post && post.category_id === category.id ? 'selected' : '' %>>
+                                                <%= category.name %>
+                                            </option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="featured" 
+                                               name="featured"
+                                               <%= post && post.featured ? 'checked' : '' %>>
+                                        <label class="form-check-label" for="featured">
+                                            Bài viết nổi bật
+                                        </label>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>
+                                            <%= isEdit ? 'Update' : 'Create' %> Post
+                                        </button>
+                                        <% if (isEdit && post) { %>
+                                        <a href="/post/<%= post.slug %>" 
+                                           class="btn btn-outline-light" 
+                                           target="_blank">
+                                            <i class="fas fa-eye me-2"></i>Xem trước bài đăng
+                                        </a>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ảnh nổi bật -->
+                            <div class="card bg-secondary border-0 mb-4">
+                                <div class="card-header bg-darker">
+                                    <h5 class="text-light mb-0">
+                                        <i class="fas fa-image me-2"></i>Hình ảnh nổi bật
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <% if (post && post.featured_image) { %>
+                                    <div class="mb-3 text-center">
+                                        <img src="/uploads/<%= post.featured_image %>" 
+                                             class="img-fluid rounded" 
+                                             style="max-height: 200px;">
+                                        <div class="form-text text-muted mt-2">Hình ảnh hiện tại</div>
+                                    </div>
+                                    <% } %>
+                                    
+                                    <div class="mb-3">
+                                        <input type="file" 
+                                               class="form-control" 
+                                               id="featured_image" 
+                                               name="featured_image" 
+                                               accept="image/*">
+                                        <div class="form-text text-muted">
+                                            Gợi ý size ảnh: 800x600px. File size: 2MB - 50MB
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tự động tạo slug từ tiêu đề
+document.getElementById('title').addEventListener('input', function() {
+    // bản slug xem trước
+    console.log('Title changed:', this.value);
+});
+
+// Form xác thực
+document.querySelector('form').addEventListener('submit', function(e) {
+    const title = document.getElementById('title').value.trim();
+    const content = document.getElementById('content').value.trim();
+    const type = document.getElementById('type').value;
+    const category = document.getElementById('category_id').value;
+    
+    if (!title || !content || !type || !category) {
+        e.preventDefault();
+        alert('Please fill in all required fields');
+        return false;
+    }
+});
+</script>
+<script>
+    $(document).ready(function() {
+      // Initialize Summernote editor
+      $('.summernote').summernote({
+        height: 300,
+        toolbar: [
+          ['style', ['style']],
+          ['font', ['bold', 'underline', 'clear']],
+          ['color', ['color']],
+          ['para', ['ul', 'ol', 'paragraph']],
+          ['table', ['table']],
+          ['insert', ['link', 'picture', 'video']],
+          ['view', ['fullscreen', 'codeview', 'help']]
+        ],
+        callbacks: {
+          onImageUpload: function(files) {
+            // This would normally upload to a server, but we'll use placeholder for now
+            for (let i = 0; i < files.length; i++) {
+              alert('Image upload is not implemented. Please use image URLs instead.');
+            }
+          },
+          onInit: function() {
+            $('.note-editable').css('color', 'white');
+             }
+        }
+      });
+    });
+    
+  </script>
+
+  <style>
+    .note-editable table {
+    background-color: #ffffff !important;
+    border-collapse: collapse;
+  }
+
+  .note-editable table td,
+  .note-editable table th {
+    background-color: #ffffff !important;
+    border: 1px solid #ccc;
+    padding: 8px;
+  }
+  </style>

@@ -1,0 +1,336 @@
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Post Content -->
+            <article class="post-detail">
+                <!-- Post Header -->
+                <div class="post-header mb-4">
+                    <div class="post-meta mb-3">
+                        <span class="badge bg-<%= post.type === 'tool' ? 'warning' : post.type === 'app' ? 'success' : post.type === 'game' ? 'danger' : 'info' %> me-2">
+                            <%= post.type === 'tool' ? 'CÔNG CỤ' : post.type === 'app' ? 'ỨNG DỤNG' : post.type === 'game' ? 'GAME' : 'VIDEO' %>
+                        </span>
+                        <span class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            <%= new Date(post.createdAt).toLocaleDateString('vi-VN') %>
+                        </span>
+                        <span class="text-muted ms-3">
+                            <i class="fas fa-user me-1"></i>
+                            <%= post.author ? post.author.username : 'ShopGame' %>
+                        </span>
+                        <span class="text-muted ms-3">
+                            <i class="fas fa-eye me-1"></i>
+                            <%= post.views %> lượt xem
+                        </span>
+                    </div>
+                    
+                    <h1 class="post-title text-light mb-3"><%= post.title %></h1>
+                    
+                    <% if (post.excerpt) { %>
+                    <p class="post-excerpt lead text-muted"><%= post.excerpt %></p>
+                    <% } %>
+                </div>
+
+                <!-- ảnh nổi bật -->
+                <% if (post.featured_image) { %>
+                <div class="post-image mb-4">
+                    <img src="/uploads/<%= post.featured_image %>" alt="<%= post.title %>" class="img-fluid rounded">
+                </div>
+                <% } %>
+
+                <!-- nội dung bài post -->
+                <div class="post-content text-light">
+                    <%- post.content.replace(/\n/g, '<br>') %>
+                </div>
+
+                <!-- Download  -->
+                <% if (post.download_url) { %>
+                <div class="download-section mt-5">
+                    <div class="card bg-gradient border-0 text-center">
+                        <div class="card-body p-4">
+                            <h4 class="text-light mb-3">
+                                <i class="fas fa-bell text-primary me-2"></i>
+                                Tìm hiểu thêm về <%= post.title %>
+                            </h4>
+                            
+                            <div class="download-info mb-4">
+                                <div class="row text-center">
+                                    <% if (post.file_size) { %>
+                                    <div class="col-md-4">
+                                        <div class="info-item">
+                                            <i class="fas fa-hdd fa-2x text-warning mb-2"></i>
+                                            <p class="mb-0 text-light">Dung lượng</p>
+                                            <strong class="text-primary"><%= post.file_size %></strong>
+                                        </div>
+                                    </div>
+                                    <% } %>
+                                    
+                                    <% if (post.version) { %>
+                                    <div class="col-md-4">
+                                        <div class="info-item">
+                                            <i class="fas fa-tag fa-2x text-success mb-2"></i>
+                                            <p class="mb-0 text-light">Phiên bản</p>
+                                            <strong class="text-primary"><%= post.version %></strong>
+                                        </div>
+                                    </div>
+                                    <% } %>
+                                    
+                                    <div class="col-md-4">
+                                        <div class="info-item">
+                                            <i class="fas fa-external-link fa-2x text-info mb-2"></i>
+                                            <p class="mb-0 text-light">Lượt truy cập</p>
+                                            <strong class="text-primary"><%= post.downloads %></strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <a href="/download/<%= post.id %>" class="btn btn-primary btn-lg">
+                                <i class="fas fa-link me-2"></i>
+                                THAM GIA NGAY
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+
+                <!-- Tags -->
+                <% if (post.tags) { %>
+                <div class="post-tags mt-4">
+                    <h6 class="text-light mb-3">Tags:</h6>
+                    <% post.tags.split(',').forEach(tag => { %>
+                        <span class="badge bg-secondary me-2 mb-2">#<%= tag.trim() %></span>
+                    <% }) %>
+                </div>
+                <% } %>
+
+                <!-- nút chia sẻ -->
+                <div class="post-share mt-4">
+                    <h6 class="text-light mb-3">Chia sẻ:</h6>
+                    <div class="share-buttons">
+                        <a href="#" class="btn btn-outline-primary btn-sm me-2" onclick="shareOnFacebook()">
+                            <i class="fab fa-facebook-f me-1"></i>Facebook
+                        </a>
+                        <a href="#" class="btn btn-outline-info btn-sm me-2" onclick="shareOnTwitter()">
+                            <i class="fab fa-twitter me-1"></i>Twitter
+                        </a>
+                        <a href="#" class="btn btn-outline-success btn-sm me-2" onclick="shareOnTelegram()">
+                            <i class="fab fa-telegram me-1"></i>Telegram
+                        </a>
+                        <button class="btn btn-outline-light btn-sm" onclick="copyLink()">
+                            <i class="fas fa-link me-1"></i>Copy Link
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="sidebar">
+                <!-- Post Info -->
+                <div class="card bg-secondary border-0 mb-4">
+                    <div class="card-header bg-darker">
+                        <h6 class="text-light mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Thông tin
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <strong class="text-light">Danh mục:</strong>
+                                <span class="text-muted ms-2">
+                                    <%= post.category ? post.category.name : 'Chưa phân loại' %>
+                                </span>
+                            </li>
+                            <li class="mb-2">
+                                <strong class="text-light">Loại:</strong>
+                                <span class="text-muted ms-2">
+                                    <%= post.type === 'tool' ? 'Công cụ' : post.type === 'app' ? 'Ứng dụng' : post.type === 'game' ? 'Game' : 'Video' %>
+                                </span>
+                            </li>
+                            <li class="mb-2">
+                                <strong class="text-light">Tác giả:</strong>
+                                <span class="text-muted ms-2">
+                                    <%= post.author ? post.author.username : 'ShopGame' %>
+                                </span>
+                            </li>
+                            <li>
+                                <strong class="text-light">Cập nhật:</strong>
+                                <span class="text-muted ms-2">
+                                    <%= new Date(post.updatedAt).toLocaleDateString('vi-VN') %>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!--  Posts liên quan nhất -->
+                <% if (relatedPosts && relatedPosts.length > 0) { %>
+                <div class="card bg-secondary border-0">
+                    <div class="card-header bg-darker">
+                        <h6 class="text-light mb-0">
+                            <i class="fas fa-list me-2"></i>Bài viết liên quan
+                        </h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <% relatedPosts.forEach(relatedPost => { %>
+                        <div class="related-post">
+                            <a href="/post/<%= relatedPost.slug %>" class="d-flex p-3 text-decoration-none">
+                                <div class="related-image me-3">
+                                    <% if (relatedPost.featured_image) { %>
+                                    <img src="/uploads/<%= relatedPost.featured_image %>" alt="<%= relatedPost.title %>">
+                                    <% } else { %>
+                                    <div class="placeholder-image">
+                                        <i class="fas fa-<%= relatedPost.type === 'tool' ? 'tools' : relatedPost.type === 'app' ? 'mobile-alt' : relatedPost.type === 'game' ? 'gamepad' : 'video' %>"></i>
+                                    </div>
+                                    <% } %>
+                                </div>
+                                <div class="related-content">
+                                    <h6 class="text-light mb-1"><%= relatedPost.title %></h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-eye me-1"></i><%= relatedPost.views %>
+                                        <i class="fas fa-calendar ms-2 me-1"></i>
+                                        <%= new Date(relatedPost.createdAt).toLocaleDateString('vi-VN') %>
+                                    </small>
+                                </div>
+                            </a>
+                        </div>
+                        <% }) %>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.post-detail {
+    background: rgba(33, 37, 41, 0.3);
+    border-radius: 1rem;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+}
+
+.post-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.post-excerpt {
+    font-size: 1.2rem;
+    border-left: 4px solid var(--primary-color);
+    padding-left: 1rem;
+}
+
+.post-content {
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.download-section .card {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(30, 58, 138, 0.1) 100%);
+    border: 1px solid rgba(255, 107, 53, 0.2);
+}
+
+.info-item {
+    padding: 1rem;
+}
+
+.related-post {
+    border-bottom: 1px solid #333;
+    transition: background 0.3s ease;
+}
+
+.related-post:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.related-post:last-child {
+    border-bottom: none;
+}
+
+.related-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.related-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder-image {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.share-buttons .btn {
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .post-detail {
+        padding: 1rem;
+    }
+    
+    .post-title {
+        font-size: 2rem;
+    }
+    
+    .info-item {
+        padding: 0.5rem;
+        margin-bottom: 1rem;
+    }
+}
+</style>
+
+<script>
+function shareOnFacebook() {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent('<%= post.title %>');
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank', 'width=600,height=400');
+}
+
+function shareOnTwitter() {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent('<%= post.title %>');
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${title}`, '_blank', 'width=600,height=400');
+}
+
+function shareOnTelegram() {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent('<%= post.title %>');
+    window.open(`https://t.me/share/url?url=${url}&text=${title}`, '_blank', 'width=600,height=400');
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        // hiển thị thông báo thành công
+        const btn = event.target.closest('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check me-1"></i>Đã sao chép!';
+        btn.classList.remove('btn-outline-light');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-light');
+        }, 2000);
+    });
+}
+</script>
